@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year 2027</title>
+<meta name="claude:search" content="A black and gold New Year 2027 greeting website with fireworks and golden particles. Visitors type their name, read a personal greeting, open a gift box and make a wish. Includes optional music.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e9c46a;--lite:#fff1c1;--ink:#f7efdc;--bg:#070503;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body,#root{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#2b1f08,var(--bg) 70%) fixed var(--bg);color:var(--ink);font:300 1.05rem/1.7 Jost,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.stage{position:relative;min-height:100%;display:flex;padding:4.5rem 1rem 2rem}
+.card{margin:auto;width:min(100%,36rem);display:flex;flex-direction:column;align-items:center;gap:1.1rem;padding:2.2rem 1.4rem;border:1px solid #e9c46a66;border-radius:1.5rem;background:#120d06b8;box-shadow:0 0 60px #e9c46a26,inset 0 0 0 5px #070503,inset 0 0 0 6px #e9c46a33}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.2;margin:0;color:var(--lite);text-shadow:0 0 24px #e9c46a80;overflow-wrap:anywhere;max-width:100%}
+h1{font-size:clamp(2rem,8vw,3.1rem)}h2{font-size:clamp(1.6rem,6vw,2.2rem)}
+.name{display:block;font-size:clamp(2.6rem,12vw,4.4rem);color:var(--gold);text-shadow:0 0 12px #e9c46a,0 0 40px #b8860b}
+p{margin:0}
+input{width:100%;max-width:22rem;font:inherit;text-align:center;color:var(--ink);background:#0008;border:1px solid var(--gold);border-radius:99px;padding:.8rem 1.2rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font:500 1rem Jost,sans-serif;cursor:pointer;color:#1a1204;border:0;border-radius:99px;padding:.85rem 1.7rem;background:linear-gradient(120deg,#b8860b,#fff1c1,#d4a537);box-shadow:0 0 24px #e9c46a66}
+.music{position:fixed;z-index:2;right:1rem;top:calc(1rem + env(safe-area-inset-top,0px));padding:.55rem 1rem}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gift{background:none;border:0;cursor:pointer;color:var(--gold);filter:drop-shadow(0 0 22px #e9c46a)}
+.err{color:#ffb4a2}small{opacity:.75}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:3rem">Your surprise could not load. Please check your internet and refresh.</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.react=window.React</script>
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@11.11.17/dist/framer-motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide-react@0.383.0/dist/umd/lucide-react.js"></script>
+<script>
+const {createElement:h,useState,useEffect,useRef,Fragment}=React;
+const M=window.Motion, I=window.LucideReact||{};
+const Div=M?M.motion.div:'div', Presence=M?M.AnimatePresence:Fragment;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const icon=n=>I[n]?h(I[n],{size:18,'aria-hidden':true}):null;
+const from=(new URLSearchParams(location.search).get('from')||'').slice(0,40);
+let boom=()=>{};
+
+function Sky(){
+  const ref=useRef();
+  useEffect(()=>{
+    const c=ref.current,x=c.getContext('2d'),small=innerWidth<700;
+    let w,ht,id,sparks=[],t=0;
+    const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;ht=innerHeight;c.width=w*d;c.height=ht*d;x.setTransform(d,0,0,d,0,0)};
+    size();addEventListener('resize',size);
+    const dots=Array.from({length:small?45:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,s:Math.random()*.0006+.0001}));
+    boom=(n=1)=>{if(calm)return;for(let k=0;k<n;k++)setTimeout(()=>{
+      const px=w*(.15+Math.random()*.7),py=ht*(.1+Math.random()*.4),col=['#ffd97a','#fff3cf','#e0a526','#ff9f6b'][Math.random()*4|0];
+      for(let i=0,m=small?45:80;i<m;i++){const a=i/m*6.283,v=Math.random()*3.5+1.5;sparks.push({x:px,y:py,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,col})}
+    },k*350)};
+    const draw=()=>{
+      t++;x.clearRect(0,0,w,ht);
+      for(const d of dots){if(!calm){d.y-=d.s;if(d.y<0)d.y=1}x.globalAlpha=.35+.55*Math.abs(Math.sin(t*.02+d.x*20));x.fillStyle='#ffe29a';x.beginPath();x.arc(d.x*w,d.y*ht,d.r,0,7);x.fill()}
+      sparks=sparks.filter(p=>(p.l-=.012)>0);
+      for(const p of sparks){p.x+=p.u;p.y+=p.v;p.u*=.97;p.v=p.v*.97+.045;x.globalAlpha=p.l;x.strokeStyle=p.col;x.lineWidth=2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.u*3,p.y-p.v*3);x.stroke()}
+      id=requestAnimationFrame(draw)};
+    draw();const timer=setInterval(()=>{if(!document.hidden)boom()},3200);
+    return()=>{cancelAnimationFrame(id);clearInterval(timer);removeEventListener('resize',size)};
+  },[]);
+  return h('canvas',{ref,'aria-hidden':true});
+}
+
+function Music(){
+  const [on,set]=useState(false),ac=useRef();
+  useEffect(()=>{
+    if(!on)return;
+    const a=ac.current,notes=[523,659,784,988,880,784,659,587];let i=0;
+    const play=()=>{const o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.frequency.value=notes[i++%8];g.gain.setValueAtTime(.08,n);g.gain.exponentialRampToValueAtTime(.001,n+1.6);o.connect(g).connect(a.destination);o.start(n);o.stop(n+1.7)};
+    play();const id=setInterval(play,550);return()=>clearInterval(id);
+  },[on]);
+  const toggle=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac.current=ac.current||new A();ac.current.resume();set(!on)};
+  return h('button',{className:'btn music',onClick:toggle,'aria-pressed':on},icon(on?'Pause':'Play'),on?'Pause music':'Play music');
+}
+
+const Button=({children,icon:n,...p})=>h('button',{className:'btn',...p},icon(n),children);
+const Title=({children,as='h2'})=>h(as,null,children);
+
+function Welcome({done}){
+  const [v,set]=useState(''),[err,setErr]=useState(false);
+  return h('form',{className:'card',noValidate:true,onSubmit:e=>{e.preventDefault();v.trim()?done(v.trim()):setErr(true)}},
+    h(Title,{as:'h1'},'✨ A Little Surprise Awaits You ✨'),
+    h('p',null,"Before the year begins, there's something special waiting just for you."),
+    h('label',{htmlFor:'n'},"What's your name?"),
+    h('input',{id:'n',value:v,maxLength:40,autoComplete:'given-name',onChange:e=>{set(e.target.value);setErr(false)}}),
+    err&&h('p',{className:'err',role:'alert'},'Please enter your name to unlock your wishes.'),
+    h(Button,{type:'submit',icon:'Sparkles'},'Unlock Your Wishes ❤️'));
+}
+
+const last={};
+const pick=(k,list)=>{const o=list.filter(t=>t!==last[k]);return last[k]=o[Math.random()*o.length|0]};
+const OPEN=['Another year is about to begin, and I just want to take a moment to wish you something special.','Before the clock strikes twelve, here is a little warmth sent just your way.','A fresh year is knocking, and you are one of the people I thought of first.','As one beautiful chapter closes, I want to wish you a brighter one.','Some people make a year better simply by being in it. This is for you.'];
+const WISH=['May 2027 bring you happiness, good health, success, peace, and countless beautiful memories.','May every month of 2027 give you one new reason to smile.','May your home be full of laughter and your heart full of calm.','May hard work turn into big wins, and small days into sweet memories.','May 2027 surprise you with good news, good people and good health.'];
+const DREAM=['May all your dreams move one step closer to reality.','May the thing you have waited for finally find you.','May you find courage for every new beginning.','May your path be clear and your spirit stay bright.'];
+const QUOTE=['Never stop smiling, never stop believing in yourself, and never stop chasing your dreams. The world needs your light!','You have come further than you think. Keep going!','Your kindness matters more than you know. Never lose it.','Start small, stay steady, and watch yourself bloom this year.','The best pages of your story are still waiting to be written.'];
+
+function Greeting({name,next}){
+  const [m]=useState(()=>[pick('o',OPEN),pick('w',WISH),pick('d',DREAM)]);
+  useEffect(()=>boom(6),[]);
+  return h('div',{className:'card'},
+    h('h1',null,'Dear ',h('span',{className:'name'},name+',')),
+    h('p',null,m[0]),
+    h('p',null,m[1]),
+    h('p',null,"Thank you for being a part of my journey. Whether we talk every day or occasionally, your presence is appreciated."),
+    h('p',null,m[2]),
+    h('p',null,'Wishing you a wonderful and blessed New Year 2027! ❤️'),
+    from&&h('p',null,'With love, '+from),
+    h(Button,{onClick:next,icon:'Gift'},'See your surprise'));
+}
+
+function Surprise({name,next}){
+  const [open,set]=useState(false),[quote]=useState(()=>pick('q',QUOTE));
+  return h('div',{className:'card'},
+    h(Title,null,open?name+', remember this':"There's one more surprise for you!"),
+    h('button',{className:'gift','aria-label':'Open the gift',onClick:()=>{if(!open){set(true);boom(4)}}},
+      h(Div,M?{animate:open?{scale:[1,1.4,1],rotate:0}:{y:[0,-12,0],rotate:[0,-5,5,0]},transition:{duration:open?.7:2,repeat:open||calm?0:Infinity}}:{},
+        I.Gift?h(open?I.PartyPopper:I.Gift,{size:140,strokeWidth:1}):h('span',{style:{fontSize:'6rem'}},'🎁'))),
+    open?h(Fragment,null,
+      h(Div,M?{initial:{opacity:0,y:30},animate:{opacity:1,y:0},transition:{delay:.4,duration:1}}:{},
+        h(Title,null,'“'+quote+'”')),
+      h(Button,{onClick:next,icon:'Star'},'Make a wish'))
+    :h('p',null,'Tap the golden box'));
+}
+
+function Wish({name,next}){
+  const [v,set]=useState(''),[sent,setSent]=useState(false),[err,setErr]=useState(false);
+  return h('form',{className:'card',onSubmit:e=>{e.preventDefault();if(!v.trim())return setErr(true);setSent(true);boom(5)}},
+    h(Title,null,"What's your biggest wish for 2027?"),
+    sent?h(Fragment,null,
+      h(Div,M?{initial:{scale:0,rotate:-180},animate:{scale:1,rotate:0},transition:{type:'spring'}}:{},h('span',{style:{fontSize:'4rem'}},'🌠')),
+      h('p',{role:'status'},name+', your wish is on its way to the stars. May it come true!'),
+      h(Button,{type:'button',onClick:next,icon:'ArrowRight'},'Continue'))
+    :h(Fragment,null,
+      h('input',{'aria-label':'Your wish',placeholder:'I wish for…',value:v,maxLength:140,onChange:e=>{set(e.target.value);setErr(false)}}),
+      err&&h('p',{className:'err',role:'alert'},'Write your wish first.'),
+      h(Button,{type:'submit',icon:'Send'},'Send My Wish'),
+      h('small',null,'Your wish stays private. It is not saved or sent to anyone.')));
+}
+
+function Final({name,again}){
+  const [msg,set]=useState('');
+  useEffect(()=>boom(8),[]);
+  const share=async()=>{const url=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:'Happy New Year 2027',url});else{await navigator.clipboard.writeText(url);set('Link copied')}}catch(e){if(e.name!=='AbortError')set('Copy the link from your address bar')}};
+  return h('div',{className:'card'},
+    h(Title,{as:'h1'},'Thank you for visiting!'),
+    h('span',{className:'name'},name),
+    h('p',null,'May happiness follow you wherever you go. Stay blessed, stay happy, and keep shining.'),
+    h(Title,null,'Happy New Year 2027! 🎆'),
+    !/claude/.test(location.hostname)&&h(Button,{onClick:share,icon:'Share2'},'Share this greeting'),
+    msg&&h('p',{role:'status'},msg),
+    h(Button,{onClick:again,icon:'RotateCcw'},'Greet someone else'));
+}
+
+function App(){
+  const [step,go]=useState(0),[name,setName]=useState('');
+  useEffect(()=>scrollTo(0,0),[step]);
+  const next=()=>go(step+1);
+  const screens=[
+    h(Welcome,{done:n=>{setName(n);go(1)}}),
+    h(Greeting,{name,next}),h(Surprise,{name,next}),h(Wish,{name,next}),
+    h(Final,{name,again:()=>{setName('');go(0)}})];
+  return h(Fragment,null,h(Sky),h(Music),
+    h('main',{className:'stage'},h(Presence,M?{mode:'wait'}:{},
+      h(Div,{key:step,style:{margin:'auto',width:'100%',display:'flex'},...(M?{initial:{opacity:0,scale:.92,filter:'blur(8px)'},animate:{opacity:1,scale:1,filter:'blur(0px)'},exit:{opacity:0,y:-30},transition:{duration:.6}}:{})},screens[step]))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
